@@ -33,7 +33,16 @@ export default function ResumeUpload() {
       })
       .catch((err) => {
         console.error('AI analysis failed:', err)
-        setAiError(err.response?.data?.detail || 'Backend AI analysis failed. You can still continue.')
+        const detail = err.response?.data?.detail
+        const isNetworkError = !err.response
+        const msg = isNetworkError
+          ? 'Cannot reach backend (http://localhost:8000). Make sure uvicorn is running.'
+          : (detail || `Backend error ${err.response?.status}: ${err.message}`)
+        setAiError(msg)
+        const existing = sessionStorage.get()
+        if (!existing?.sessionId) {
+          console.warn('No sessionId available; interview will redirect to setup.')
+        }
       })
       .finally(() => setAiLoading(false))
   }, [file])

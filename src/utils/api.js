@@ -1,7 +1,10 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+  // In dev the Vite proxy forwards /api/* → http://127.0.0.1:8000/api/*
+  // so we use a relative base URL. The VITE_API_URL env var is kept as
+  // a fallback for production deployments that need an absolute URL.
+  baseURL: import.meta.env.VITE_API_URL || '',
   headers: { 'Content-Type': 'application/json' },
   timeout: 60000, // AI calls can take a while
 })
@@ -95,7 +98,7 @@ export default api
  * @returns {Promise<string>} Audio blob URL
  */
 export const speakReaction = async (text, voice = 'male_professional') => {
-  const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+  const baseURL = import.meta.env.VITE_API_URL || ''
   const response = await fetch(`${baseURL}/api/tts`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
